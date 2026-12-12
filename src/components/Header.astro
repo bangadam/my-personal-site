@@ -25,8 +25,8 @@ const links = [
     data-astro-reload={isHome ? "" : undefined}
     aria-label="Bang Adam home"
   >
-    <img src="/site-icon.png" alt="" width="32" height="32" />
-    <span>Bang Adam</span>
+    <span class="brand-initials">BA</span>
+    <span class="brand-name">Bang Adam</span>
   </a>
 
   <nav aria-label="Main">
@@ -87,19 +87,14 @@ const links = [
 
   .brand {
     justify-self: start;
-    gap: 0.625rem;
+    min-width: 1.75rem;
     min-height: 2.5rem;
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: -0.04em;
   }
 
-  .brand img {
-    width: 1.75rem;
-    border-radius: 30%;
-  }
-
-  .brand span {
+  .brand-name {
     display: none;
   }
 
@@ -153,12 +148,8 @@ const links = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .brand img, .actions :global(.theme-toggle svg) {
+    .actions :global(.theme-toggle svg) {
       transition: transform 200ms var(--motion-ease);
-    }
-
-    .brand:is(:hover, :focus-visible) img {
-      transform: rotate(-6deg) translateY(-1px);
     }
 
     .actions :global(.theme-toggle:is(:hover, :focus-visible) svg) {
@@ -172,8 +163,8 @@ const links = [
       padding-block: 1.5rem;
     }
 
-    .brand img { width: 2rem; }
-    .brand span { display: inline; }
+    .brand-initials { display: none; }
+    .brand-name { display: inline; }
     nav, .actions { gap: 0.25rem; }
   }
 </style>
