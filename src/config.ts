@@ -3,9 +3,9 @@ import type { Site, SkillObjects, SocialObjects } from "./types";
 export const SITE: Site = {
   website: "https://astro-paper.pages.dev/", // replace this with your deployed domain
   author: "Muhammad Meganata Adam",
-  desc: "My personal blog build with Astro",
+  desc: "Projects and writing by Muhammad Meganata Adam, a software engineer in Indonesia building payment systems, real-time services, and AI agents.",
   title: "Muhammad Meganata Adam",
-  ogImage: "",
+  ogImage: "/og.png",
   lightAndDarkMode: true,
   postPerPage: 3,
 };

@@ -8,6 +8,6 @@ const posts = await getCollection("blog", ({ data }) => !data.draft);
 const recent = getSortedPosts(posts).slice(0, 3);
 ---
 
-<Layout footer={false}>
+<Layout>
   <Portfolio recent={recent} />
 </Layout>

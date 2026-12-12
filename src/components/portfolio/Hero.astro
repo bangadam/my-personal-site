@@ -1,0 +1,88 @@
+---
+import { CV } from "@data/cv";
+import { Download, Mail } from "lucide-react";
+import IntroArt from "./IntroArt.astro";
+
+const { profile, details, pdf } = CV;
+const available = details.some(({ label, value }) =>
+  label === "Availability" && /^available for\b/i.test(value)
+);
+---
+
+<header id="home-about">
+  <IntroArt />
+  <div id="home-location">
+    {available && <p class="status">Available for work</p>}
+    <h1>{profile.name}</h1>
+    <p class="intro">
+      I’m a software engineer based in {profile.location}. I build payment systems,
+      real-time chat, and AI tools for teams in Indonesia and Japan.
+    </p>
+  </div>
+  <div class="actions">
+    <a href="#home-contact" class="btn-primary" data-astro-reload>
+      <Mail size={16} aria-hidden="true" /> Get in touch
+    </a>
+    <a href={pdf.href} download class="btn-secondary">
+      <Download size={16} aria-hidden="true" /> {pdf.label}
+    </a>
+  </div>
+</header>
+
+<style>
+  header {
+    padding-top: clamp(1rem, 3vw, 2rem);
+    text-align: center;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    margin: 0.5rem 0 0.875rem;
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+  }
+
+  .status::before {
+    content: "";
+    width: 0.4375rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #16b469;
+    box-shadow: 0 0 0 4px rgb(22 180 105 / 12%);
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 7.6vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1.03;
+    letter-spacing: -0.04em;
+    word-spacing: 0.035em;
+    text-wrap: balance;
+  }
+
+  .intro {
+    max-width: 33rem;
+    margin: 1rem auto 0;
+    color: var(--muted-foreground);
+    font-size: clamp(0.9375rem, 2vw, 1.0625rem);
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 380px) {
+    .actions { gap: 0.5rem; }
+    .actions a { padding-inline: 0.75rem; font-size: 0.8125rem; }
+  }
+</style>

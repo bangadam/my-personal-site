@@ -13,8 +13,8 @@ let tags = getUniqueTags([...posts, ...projects]);
 ---
 
 <Layout title={`Tags | ${SITE.title}`}>
-  <Main pageTitle="Tags" pageDesc="All the tags used in posts.">
-    <ul class="flex flex-wrap gap-2">
+  <Main eyebrow="Writing and work" pageTitle="Tags" pageDesc="Pick a topic to explore related articles and projects.">
+    <ul class="mx-auto flex max-w-2xl flex-wrap justify-center gap-3">
       {tags.map(tag => <Tag name={tag} size="lg" />)}
     </ul>
   </Main>

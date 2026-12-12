@@ -3,37 +3,38 @@ import { SITE } from "@config";
 import Layout from "@layouts/Layout.astro";
 import Main from "@layouts/Main.astro";
 import results from "../../../public/data.json";
-
-const StringToArray = (str: string) => str.split(";").map(item => item.trim());
 ---
 
-<Layout title={`AllGpt Resources | ${SITE.title}`}>
-  <Main pageTitle="All GPT" pageDesc="All gpt resources you need">
-    <div class="grid gap-3 sm:grid-cols-2">
-      {
-        results.map(({ title, url, text, category }) => (
-          <div class="rounded-md border border-[var(--border)] bg-[var(--card)] p-5">
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="icon-link text-[15px] font-medium text-[var(--foreground)]"
-            >
-              {title}
-            </a>
-            <p class="mt-2 text-[14px] leading-[1.6] text-[var(--muted-foreground)]">
-              {text}
-            </p>
-            <div class="mt-3 flex flex-wrap gap-1.5">
-              {StringToArray(category).map(item => (
-                <span class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--muted-40)] px-2 py-0.5 font-mono text-[11.5px] text-[var(--muted-foreground)]">
-                  #{item}
-                </span>
-              ))}
+<Layout title={`GPT directory | ${SITE.title}`}>
+  <Main
+    eyebrow="Resources"
+    pageTitle="GPT directory"
+    pageDesc={`${results.length} custom GPTs for writing, research, coding, and more.`}
+  >
+    <ul class="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+      {results.map(({ title, url, text, category }) => (
+        <li>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group flex items-start gap-4 py-6 sm:gap-8"
+          >
+            <div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
+              <h2 class="text-lg font-medium leading-snug tracking-tight transition-colors group-hover:text-[var(--blue)] group-focus-visible:text-[var(--blue)]">
+                {title}<span class="sr-only"> (opens in a new tab)</span>
+              </h2>
+              <p class="mt-2 text-[15px] leading-relaxed text-[var(--muted-foreground)]">{text}</p>
+              {category && (
+                <p class="mt-3 text-[13px] text-[var(--muted-foreground)]">
+                  {category.split(";").map(item => item.trim()).join(" · ")}
+                </p>
+              )}
             </div>
-          </div>
-        ))
-      }
-    </div>
+            <span aria-hidden="true" class="text-lg text-[var(--muted-foreground)] transition group-hover:text-[var(--blue)] motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:translate-x-1">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </Main>
 </Layout>

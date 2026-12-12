@@ -7,25 +7,19 @@ export interface Props {
 }
 
 export default function Datetime({ datetime, size = "sm", className }: Props) {
+  const date = new Date(datetime);
   return (
-    <span
-      className={`font-mono text-[var(--muted-foreground)] ${
-        size === "sm" ? "text-[12px]" : "text-[13px]"
+    <time
+      dateTime={date.toISOString()}
+      className={`whitespace-nowrap tabular-nums text-[var(--muted-foreground)] ${
+        size === "sm" ? "text-[13px]" : "text-sm"
       } ${className ?? ""}`}
     >
-      <FormattedDatetime datetime={datetime} />
-    </span>
+      {date.toLocaleDateString(LOCALE, {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+      })}
+    </time>
   );
 }
-
-const FormattedDatetime = ({ datetime }: { datetime: string | Date }) => {
-  const myDatetime = new Date(datetime);
-
-  const date = myDatetime.toLocaleDateString(LOCALE, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-  });
-
-  return <>{date}</>;
-};

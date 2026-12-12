@@ -1,0 +1,91 @@
+---
+import { ArrowUpRight } from "lucide-react";
+import { CV } from "@data/cv";
+
+type Contribution = { date: string; count: number; level: number };
+const github = CV.contacts.find(contact => contact.label === "GitHub")?.href ?? "https://github.com/bangadam";
+let contributions: Contribution[] = [];
+try {
+  const response = await fetch(
+    "https://github-contributions-api.jogruber.de/v4/bangadam?y=last",
+    { signal: AbortSignal.timeout(5000) }
+  );
+  if (response.ok) {
+    const data = (await response.json()) as { contributions: Contribution[] };
+    contributions = data.contributions
+      .filter(day => typeof day.date === "string" && Number.isFinite(Date.parse(day.date)) && Number.isInteger(day.count))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-365);
+  }
+} catch {
+  // The profile link is still useful if the snapshot is unavailable.
+}
+
+const snapshotDate = new Date().toISOString().slice(0, 10);
+const latestDate = contributions.at(-1)?.date;
+const month = latestDate?.slice(0, 7) ?? "";
+const year = latestDate?.slice(0, 4) ?? "";
+const monthLabel = latestDate && new Intl.DateTimeFormat("en", {
+  month: "long", timeZone: "UTC",
+}).format(new Date(latestDate));
+const totalFor = (prefix: string) => contributions
+  .filter(day => day.date.startsWith(prefix))
+  .reduce((sum, day) => sum + day.count, 0)
+  .toLocaleString("en-US");
+const firstWeekday = contributions.length ? new Date(contributions[0].date).getUTCDay() : 0;
+---
+
+<section aria-labelledby="contributions-heading">
+  <h2 class="section-title" id="contributions-heading">GitHub contributions</h2>
+  {latestDate ? (
+    <>
+      <p>
+        {totalFor(month)} in {monthLabel} · {totalFor(year)} in {year} · Updated <time datetime={snapshotDate}>{snapshotDate}</time>
+      </p>
+      <a href={github} class="calendar" target="_blank" rel="noopener noreferrer" aria-label="View Adam’s GitHub contributions">
+        {Array.from({ length: firstWeekday }, () => <span />)}
+        {contributions.map(day => (
+          <span
+            class={`day level-${day.level}`}
+            title={`${day.date}: ${day.count} contribution${day.count === 1 ? "" : "s"}`}
+          />
+        ))}
+      </a>
+      <details>
+        <summary>Daily contribution counts</summary>
+        <ul aria-label="Daily GitHub contributions in the last year" tabindex="0">
+          {contributions.map(day => (
+            <li><time datetime={day.date}>{day.date}</time> · {day.count} contribution{day.count === 1 ? "" : "s"}</li>
+          ))}
+        </ul>
+      </details>
+    </>
+  ) : (
+    <a href={github} class="text-link inline-flex items-center gap-1.5 text-sm" target="_blank" rel="noopener noreferrer">
+      View GitHub activity <ArrowUpRight size={15} aria-hidden="true" />
+    </a>
+  )}
+</section>
+
+<style>
+  section { font-size: 0.8125rem; text-align: center; color: var(--muted-foreground); }
+  h2 { color: var(--foreground); }
+  p, .text-link, details { margin-top: 1rem; }
+  .calendar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, 1fr);
+    grid-auto-columns: 1fr;
+    gap: clamp(1px, 0.25vw, 3px);
+    margin-top: 1.5rem;
+    aspect-ratio: 53 / 7;
+  }
+  .day { background: var(--border); border-radius: 20%; }
+  .day:hover { outline: 1px solid var(--foreground); }
+  .level-1 { background: color-mix(in srgb, var(--blue) 25%, var(--background)); }
+  .level-2 { background: color-mix(in srgb, var(--blue) 50%, var(--background)); }
+  .level-3 { background: color-mix(in srgb, var(--blue) 75%, var(--background)); }
+  .level-4 { background: var(--blue); }
+  summary { width: fit-content; margin-inline: auto; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  ul { max-height: 12rem; margin-top: 1rem; overflow-y: auto; line-height: 2; font-variant-numeric: tabular-nums; }
+</style>

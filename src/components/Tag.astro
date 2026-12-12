@@ -7,14 +7,15 @@ export interface Props {
 const { name, size = "sm" } = Astro.props;
 ---
 
-<li class="inline-flex">
+<li class="min-w-0 max-w-full">
   <a
     href={`/tags/${name.toLowerCase()}`}
     class:list={[
-      "tag-link font-mono text-[var(--muted-foreground)]",
-      size === "sm" ? "text-[12px]" : "text-[13px]",
+      "inline-flex max-w-full items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] shadow-sm transition hover:text-[var(--blue)] hover:shadow-md focus-visible:text-[var(--blue)]",
+      size === "sm" ? "min-h-9 px-3 text-[13px]" : "min-h-11 px-4 text-sm",
     ]}
   >
-    #{name.toLowerCase()}
+    <span aria-hidden="true" class="text-[var(--muted-foreground)]">#</span>
+    <span class="[overflow-wrap:anywhere]">{name.toLowerCase()}</span>
   </a>
 </li>

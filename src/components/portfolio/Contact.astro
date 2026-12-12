@@ -1,0 +1,55 @@
+---
+import { Download, Mail, MessageCircle } from "lucide-react";
+import { CV } from "@data/cv";
+
+export interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const headingId = home ? "home-contact" : "contact-heading";
+const { contacts, details, pdf } = CV;
+const availability = details.find(detail => detail.label === "Availability")?.value;
+const email = contacts.find(contact => contact.label === "Email");
+const whatsapp = contacts.find(contact => contact.label === "WhatsApp");
+---
+
+<section aria-labelledby={headingId}>
+  <h2 id={headingId} class="section-title" tabindex="-1">Get in touch</h2>
+  {availability && <p>{availability}</p>}
+  <div class="channels">
+    {email && (
+      <a href={email.href} class="btn-primary">
+        <Mail size={16} aria-hidden="true" /> {email.value}
+      </a>
+    )}
+    {whatsapp && (
+      <a href={whatsapp.href} class="btn-secondary" target="_blank" rel="noopener noreferrer">
+        <MessageCircle size={16} aria-hidden="true" /> <span>{`${whatsapp.label} ${whatsapp.value}`}</span>
+      </a>
+    )}
+  </div>
+  <a href={pdf.href} download class="text-link inline-flex items-center gap-1.5 text-sm">
+    <Download size={15} aria-hidden="true" /> {pdf.label} (PDF)
+  </a>
+</section>
+
+<style>
+  section { text-align: center; }
+  h2 { scroll-margin-top: 12rem; }
+  p {
+    max-width: 28rem;
+    margin: 1rem auto 0;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+  .channels {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 1.5rem auto;
+  }
+</style>

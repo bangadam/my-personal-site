@@ -1,0 +1,243 @@
+---
+// Centers and widths are percentages of the sticker area. Each white backing
+// follows the logo in Devicon's original 128 × 128 coordinate system.
+const tools = [
+  {
+    name: "Go", icon: "go", initial: true,
+    x: 17, y: 34, width: 22, angle: -13, ratio: 1,
+    cut: "M37 12C49 1 78 1 90 11C101 3 111 20 98 25Q101 35 101 62C112 64 110 74 101 70Q105 102 92 112C104 121 94 128 86 117Q64 127 42 118C31 130 25 120 35 113Q24 104 28 70C18 75 17 64 28 63Q25 36 29 26C15 22 26 5 37 12Z",
+  },
+  {
+    name: "PHP", icon: "php", initial: true,
+    x: 30, y: 75, width: 22, angle: 10, ratio: 1.85,
+    cut: "M0 64a64 34 0 1 0 128 0a64 34 0 1 0-128 0Z",
+  },
+  {
+    name: "TypeScript", icon: "typescript", initial: false,
+    x: 60, y: 76, width: 13, angle: -9, ratio: 1,
+    cut: "M1 1H127V127H1Z",
+  },
+  {
+    name: "Laravel", icon: "laravel", initial: false,
+    x: 36, y: 25, width: 14, angle: 8, ratio: 1,
+    cut: "M2 15L28 0L54 15V67L74 56V28L100 13L126 28V58L102 72V100L52 128L2 100Z",
+  },
+  {
+    name: "Vue.js", icon: "vuejs", initial: false,
+    x: 46, y: 79, width: 14, angle: -12, ratio: 1.15,
+    cut: "M1 9H49L64 34L79 9H127L64 118Z",
+  },
+  {
+    name: "Redis", icon: "redis", initial: true,
+    x: 82, y: 69, width: 16.5, angle: -11, ratio: 1.18,
+    cut: "M1 36Q1 34 6 32L57 12Q65 9 74 12L122 30Q127 32 127 35V47L123 51L127 55V68L123 72L127 76V89Q127 91 122 93L73 115Q64 120 56 116L6 95Q1 93 1 91V78L6 74L1 70V57L6 53L1 49Z",
+  },
+  {
+    name: "Docker", icon: "docker", initial: false,
+    x: 87, y: 24, width: 20, angle: 7, ratio: 1.7,
+    cut: "M16 62H26V51H38V40H60V28H74V51H85V62L102 59Q96 47 104 39Q113 45 113 53Q122 51 128 56Q123 67 108 67Q90 103 47 100Q13 98 16 62Z",
+  },
+  {
+    name: "Python", icon: "python", initial: true,
+    x: 67, y: 30, width: 20, angle: 13, ratio: 1,
+    cut: "M39 38V26Q39 12 64 12Q89 12 89 26V38H101Q116 38 116 64Q116 89 101 89H89V101Q89 116 64 116Q39 116 39 101V89H28Q12 89 12 64Q12 38 30 38Z",
+  },
+];
+---
+
+<section id="stack" aria-labelledby="stack-heading">
+  <stack-laptop>
+    <div class="lid">
+      <div class="surface" role="group" aria-label="Laptop stickers">
+        <svg class="engraving" viewBox="0 0 96 64" fill="none" aria-hidden="true">
+          <path d="M27 16 9 32l18 16M56 7 40 57M69 16l18 16-18 16" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        {tools.map(({ name, icon, initial, x, y, width, angle, ratio, cut }) => (
+          <button
+            type="button" class="sticker" data-name={name} data-icon={icon}
+            disabled hidden={!initial} aria-label={`Remove ${name} sticker`}
+            aria-describedby="stack-help"
+            style={`left:${x}%;top:${y}%;width:${width}%;rotate:${angle}deg;aspect-ratio:${ratio}`}
+          >
+            <svg viewBox="0 0 128 128" aria-hidden="true">
+              <path d={cut} fill="white" stroke="white" stroke-width="12" stroke-linejoin="round" />
+              <image href={`/assets/stack/${icon}.svg`} width="128" height="128" />
+            </svg>
+          </button>
+        ))}
+      </div>
+      <div class="dock" role="group" aria-label="Add a sticker">
+        {tools.map(({ name, icon }) => (
+          <button type="button" data-add={icon} title={`Add ${name}`} aria-label={`Add ${name} sticker`} disabled>
+            <img src={`/assets/stack/${icon}.svg`} alt="" width="32" height="32" draggable="false" />
+          </button>
+        ))}
+        <button type="button" class="reset" title="Reset stickers" aria-label="Reset stickers" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <h2 id="stack-heading" class="section-title">My stack</h2>
+    <p class="hint">Tap a logo to add a sticker. Drag to move it or tap to peel it off.</p>
+    <p class="sr-only" id="stack-help">Move with the arrow keys. Press Enter or Space to peel off.</p>
+    <p class="sr-only" role="status"></p>
+    <p class="tool-list">{tools.map(tool => tool.name).join(" · ")}</p>
+  </stack-laptop>
+</section>
+
+<script src="./stack-laptop.ts"></script>
+
+<style>
+  #stack { scroll-margin-top: clamp(2rem, 9vh, 5rem); }
+
+  stack-laptop {
+    display: block;
+    max-width: 720px;
+    margin-inline: auto;
+    text-align: center;
+    color: var(--foreground);
+  }
+
+  .lid {
+    position: relative;
+    isolation: isolate;
+    padding: 1.5% 1.5% clamp(1rem, 4vw, 2rem);
+  }
+
+  .lid::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: clamp(1.25rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 2.25rem) 0 0;
+    border: 1px solid #a8acb3;
+    box-shadow: inset 0 1px 1px 1px #fffe, inset 0 0 0 3px #ffffff68, inset 0 6px 14px #63697918;
+    background:
+      radial-gradient(ellipse at 50% 0%, #ffffff5e, transparent 70%),
+      linear-gradient(115deg, #d0d3d8, #e3e5e9 30%, #c3c7cd 74%, #d9dce1);
+    -webkit-mask-image: linear-gradient(#000 42%, transparent 99%);
+    mask-image: linear-gradient(#000 42%, transparent 99%);
+  }
+
+  :global(.dark) .lid::before {
+    filter: brightness(.65);
+  }
+
+  .surface {
+    position: relative;
+    aspect-ratio: 2;
+    isolation: isolate;
+  }
+
+  .engraving {
+    position: absolute;
+    width: 12%;
+    left: 44%;
+    top: 55%;
+    translate: 0 -50%;
+    color: #62697545;
+    filter: drop-shadow(0 1px 0 #ffffffb3);
+    pointer-events: none;
+  }
+
+  .sticker {
+    position: absolute;
+    translate: -50% -50%;
+    border-radius: 20%;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sticker:not(:disabled) {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .sticker:not(:disabled):active {
+    cursor: grabbing;
+    transform: none;
+  }
+
+  .sticker svg {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    translate: 0 -50%;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px #24293330) drop-shadow(0 3px 3px #24293318);
+  }
+
+  .dock {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    align-items: center;
+    width: min(100%, 25rem);
+    margin: 1.5% auto 0;
+    padding: .375rem min(2%, .875rem);
+    background: #fff;
+    border: 1px solid #00000009;
+    border-radius: 999px;
+    box-shadow: 0 2px 3px #181f2d0a, 0 8px 16px -6px #181f2d1f, 0 16px 32px -12px #181f2d1a;
+  }
+
+  .dock button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .dock img {
+    width: 65%;
+    pointer-events: none;
+  }
+
+  .dock [data-add="go"] img, .dock [data-add="php"] img,
+  .dock [data-add="docker"] img, .dock [data-add="python"] img { width: 78%; }
+
+  .reset {
+    position: relative;
+    color: #505865;
+  }
+
+  .reset svg { width: 45%; }
+  .reset::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    height: 55%;
+    border-left: 1px solid #dce0e5;
+  }
+
+  button:focus-visible {
+    outline: 2px solid #174792;
+    outline-offset: 2px;
+  }
+
+  .section-title { font-family: var(--font-serif, Georgia, serif); }
+  .hint, .tool-list {
+    margin-top: .5rem;
+    color: var(--muted-foreground);
+    font-size: .9375rem;
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  stack-laptop:not(:defined) .hint { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dock img, .reset svg, .sticker svg { transition: transform 200ms var(--motion-ease); }
+    .sticker:active svg { transform: scale(1.035); }
+    @media (hover: hover) {
+      .dock button:enabled:hover img { transform: translateY(-10%) scale(1.12); }
+      .reset:enabled:hover svg { transform: rotate(-30deg); }
+    }
+  }
+</style>

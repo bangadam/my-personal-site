@@ -1,7 +1,6 @@
 ---
+import { ArrowUp } from "lucide-react";
 import Socials from "./Socials.astro";
-
-const currentYear = new Date().getFullYear();
 
 export interface Props {
   noMarginTop?: boolean;
@@ -10,9 +9,44 @@ export interface Props {
 const { noMarginTop = false } = Astro.props;
 ---
 
-<footer class={`border-t border-[var(--border)] ${noMarginTop ? "" : "mt-12"}`}>
-  <div class="flex flex-col items-center gap-3 py-6 text-center text-[12.5px] text-[var(--muted-foreground)]">
-    <Socials centered />
-    <p>&copy; {currentYear} Adam. Built with Astro and Tailwind.</p>
-  </div>
+<footer class:list={["site-frame", { spaced: !noMarginTop }]}>
+  <p>&copy; {new Date().getFullYear()} Bang Adam</p>
+  <Socials centered />
+  <a href="#top" class="back-to-top" data-astro-reload>
+    Back to top <ArrowUp size={14} strokeWidth={1.75} aria-hidden="true" />
+  </a>
 </footer>
+
+<style>
+  footer {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+
+  .spaced { margin-top: clamp(3rem, 7vw, 5rem); }
+
+  footer :global(.social-link), .back-to-top {
+    min-height: 2rem;
+  }
+
+  .back-to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    transition: color 160ms var(--motion-ease);
+  }
+
+  .back-to-top:is(:hover, :focus-visible) { color: var(--blue); }
+
+  @media (min-width: 50rem) {
+    footer { grid-template-columns: 1fr auto 1fr; }
+    p { justify-self: start; }
+    .back-to-top { justify-self: end; }
+  }
+</style>

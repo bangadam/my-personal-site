@@ -1,178 +1,90 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import Socials from "@components/Socials.astro";
-import { CV } from "@data/cv";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import slugify from "@utils/slugify";
-import { ArrowUpRight, Download } from "lucide-react";
+import Hero from "./Hero.astro";
+import FeaturedWork from "./FeaturedWork.astro";
+import Stack from "./Stack.astro";
+import MagpieUsage from "./MagpieUsage.astro";
+import Experience from "./Experience.astro";
+import Contact from "./Contact.astro";
 
 export interface Props {
   recent: CollectionEntry<"blog">[];
 }
 
 const { recent } = Astro.props;
-const { profile, roles, contacts, details, pdf } = CV;
-const availability = details.find(detail => detail.label === "Availability")?.value;
-const email = contacts.find(contact => contact.label === "Email");
-const whatsapp = contacts.find(contact => contact.label === "WhatsApp");
-// ponytail: public-site highlights only; add implementation details when project roles are confirmed.
-const featuredProjects = [
-  {
-    name: "Get & Ride",
-    href: "https://getandride.com/",
-    image: "get-and-ride",
-    alt: "Get & Ride homepage with car rental search and vehicle options",
-    description: "A car rental platform for exploring Bali, bringing vehicle discovery and trip planning into one place.",
-    highlights: [
-      "Search rentals by location, dates, and pickup and return times.",
-      "Compare vehicle options, daily rates, and self-drive or chauffeur services.",
-      "Explore airport transfers alongside account registration and sign-in.",
-    ],
-  },
-  {
-    name: "Nagara Express",
-    href: "https://nagaraexpress.site/",
-    image: "nagara-express",
-    alt: "Nagara Express homepage introducing delivery and import services",
-    description: "An import and logistics website connecting businesses in Indonesia with sourcing and shipping services from China and Singapore.",
-    highlights: [
-      "Door-to-door delivery with sea and air cargo service information.",
-      "Purchasing assistance for Alibaba, 1688, and Taobao, with a step-by-step import guide.",
-      "Warehouse locations, shipping FAQs, and direct WhatsApp consultation.",
-    ],
-  },
-  {
-    name: "AYOPPPK",
-    href: "https://ayopppk.com/",
-    image: "ayopppk",
-    alt: "AYOPPPK homepage introducing online PPPK exam preparation",
-    description: "An online learning platform helping PPPK candidates prepare through practice questions and computer-assisted test simulations.",
-    highlights: [
-      "CAT practice covering technical, managerial, and socio-cultural competencies.",
-      "Answer explanations, score charts, and per-question time analysis for self-evaluation.",
-      "Flexible study access on phones and computers, with multiple payment methods.",
-    ],
-  },
-];
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  year: "numeric", month: "short", day: "2-digit",
+});
 ---
 
-<div class="home-profile relative isolate space-y-9 pb-12 pt-8 sm:space-y-11 sm:pb-16 sm:pt-12">
-  <div class="home-ambient" aria-hidden="true"></div>
-  <header class="!mt-0 flex items-center gap-[18px]">
-    <img src="/avatar.png" alt="" width="56" height="56" loading="eager" class="h-14 w-14 shrink-0 rounded-full object-cover" />
-    <div class="min-w-0 space-y-[3px]">
-      <h1 class="text-[19px] font-normal leading-[1.35]">{profile.name}</h1>
-      <p class="text-[13px] leading-[1.65] text-[var(--muted-foreground)]">{profile.title} · {profile.location}</p>
-      <Socials compact />
-      <div class="pt-[10px]">
-        <a href={pdf.href} download class="cv-button icon-link motion-download">{pdf.label} <Download className="interaction-icon h-3.5 w-3.5" aria-hidden="true" /></a>
-      </div>
+<Hero />
+<div class="home">
+  <div>
+    <FeaturedWork />
+    <div class="more">
+      <a href="/projects" class="btn-secondary">
+        All projects <ArrowRight size={16} aria-hidden="true" />
+      </a>
     </div>
-  </header>
-
-  <section aria-labelledby="home-about">
-    <h2 id="home-about" class="section-label">About</h2>
-    <p class="text-[15px] leading-[1.7] text-[var(--foreground-90)]">{profile.summary}</p>
-    <a href="/about" class="more-link icon-link motion-external">More about me <ArrowUpRight className="interaction-icon h-3.5 w-3.5" aria-hidden="true" /></a>
-  </section>
-
-  <section aria-labelledby="home-location">
-    <h2 id="home-location" class="section-label">Location &amp; availability</h2>
-    <dl class="space-y-[22px]">
-      {details.map(({ label, value }) => (
-        <div class="grid grid-cols-1 gap-1 sm:grid-cols-[108px_minmax(0,1fr)] sm:gap-6">
-          <dt class="text-[13px] leading-[1.65] text-[var(--muted-foreground)] sm:text-[12px]">{label}</dt>
-          <dd class="min-w-0 text-[14px] leading-[1.65] text-[var(--foreground-90)] sm:text-[13px]">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-
-  <section aria-labelledby="home-work">
-    <h2 id="home-work" class="section-label">Work experience</h2>
-    <ol class="space-y-[22px]">
-      {roles.slice(0, 3).map(role => (
-        <li class="flex flex-col gap-1 sm:flex-row sm:gap-6">
-          <span class="shrink-0 text-[12px] leading-[1.65] text-[var(--muted-foreground)] sm:w-[108px]">{role.period.replace(" - ", " — ")}</span>
-          <div class="min-w-0">
-            <h3 class="text-[14px] font-normal leading-[1.65]">{role.role} · {role.company}</h3>
-            <p class="mt-1 text-[12px] leading-[1.65] text-[var(--muted-foreground)]">{role.location}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-    <a href="/about#experience" class="more-link icon-link motion-external">Full experience &amp; skills <ArrowUpRight className="interaction-icon h-3.5 w-3.5" aria-hidden="true" /></a>
-  </section>
-
-  <section aria-labelledby="home-projects">
-    <h2 id="home-projects" class="section-label">Featured projects</h2>
-    <ol class="space-y-9">
-      {featuredProjects.map(project => (
-        <li>
-          <a href={project.href} target="_blank" rel="noopener noreferrer" class="block rounded-lg" aria-label={`Visit ${project.name} (opens in a new tab)`}>
-            <img src={`/assets/projects/${project.image}.webp`} alt={project.alt} width="1440" height="790" loading="lazy" decoding="async" class="mb-4 h-auto w-full rounded-lg" />
-          </a>
-          <h3 class="text-[15px] font-medium leading-[1.65]">
-            <a href={project.href} target="_blank" rel="noopener noreferrer" class="icon-link motion-external" aria-label={`${project.name} (opens in a new tab)`}>
-              {project.name} <ArrowUpRight className="interaction-icon inline h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </h3>
-          <p class="mt-2 text-[14px] leading-[1.7] text-[var(--foreground-90)]">{project.description}</p>
-          <ul class="mt-3 list-disc space-y-1 pl-4 text-[13px] leading-[1.7] text-[var(--muted-foreground)]">
-            {project.highlights.map(highlight => <li>{highlight}</li>)}
-          </ul>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section aria-labelledby="home-writing">
-    <h2 id="home-writing" class="section-label">Writing</h2>
-    {recent.length > 0 ? (
-      <ol class="space-y-[22px]">
+  </div>
+  <Stack />
+  <MagpieUsage />
+  <Experience preview />
+  <section class="writing" aria-labelledby="home-writing">
+    <p class="eyebrow">From my notebook</p>
+    <h2 id="home-writing" class="section-title">Writing</h2>
+    {recent.length ? (
+      <ol>
         {recent.map(({ data }) => (
-          <li class="flex flex-col gap-1 sm:flex-row sm:gap-6">
-            <time class="shrink-0 text-[12px] leading-[1.65] text-[var(--muted-foreground)] sm:w-[108px]" datetime={data.pubDatetime.toISOString()}>
-              {data.pubDatetime.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "2-digit" })}
-            </time>
-            <a href={`/posts/${slugify(data)}`} class="icon-link motion-external w-fit text-[15px] leading-[1.65]">{data.title} <ArrowUpRight className="interaction-icon inline h-3.5 w-3.5" aria-hidden="true" /></a>
+          <li>
+            <a href={`/posts/${slugify(data)}`}>
+              <time datetime={data.pubDatetime.toISOString()}>{dateFormat.format(data.pubDatetime)}</time>
+              <span>{data.title}</span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
           </li>
         ))}
       </ol>
     ) : (
-      <p class="text-[14px] text-[var(--muted-foreground)]">Writing coming soon.</p>
+      <p class="empty">Writing coming soon.</p>
     )}
-    <a href="/posts" class="more-link icon-link motion-external">All writing <ArrowUpRight className="interaction-icon h-3.5 w-3.5" aria-hidden="true" /></a>
-  </section>
-
-  <section aria-labelledby="home-contact">
-    <h2 id="home-contact" class="section-label">Contact</h2>
-    <!-- ponytail: static mascot until layered head, eye, hand, and body Lottie assets are supplied. -->
-    <img src="/assets/mascot/rsmQV.webp" alt="" aria-hidden="true" width="88" height="88" loading="lazy" class="pointer-events-none mb-[22px] h-[88px] w-[88px]" />
-    {availability && <p class="text-[14px] leading-[1.65] text-[var(--foreground-90)]">{availability} For hiring or project inquiries, reach me by email or WhatsApp.</p>}
-    <div class="mt-[22px] flex flex-col items-start gap-1 text-[13px] leading-[1.65]">
-      {email && <a href={email.href} class="icon-link motion-external">{email.value} <ArrowUpRight className="interaction-icon inline h-3.5 w-3.5" aria-hidden="true" /></a>}
-      {whatsapp && <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" class="icon-link motion-external">{whatsapp.value} <ArrowUpRight className="interaction-icon inline h-3.5 w-3.5" aria-hidden="true" /></a>}
-      <a href={pdf.href} download class="icon-link motion-download inline-flex items-center gap-1">Download CV (PDF) <Download className="interaction-icon h-3.5 w-3.5" aria-hidden="true" /></a>
+    <div class="more">
+      <a href="/posts" class="text-link inline-flex items-center gap-1.5 text-sm">All writing <ArrowRight size={15} aria-hidden="true" /></a>
     </div>
   </section>
+  <Contact home />
 </div>
 
 <style>
-  .section-label {
-    @apply mb-[22px] text-[13px] font-medium leading-[1.65] text-[var(--foreground)];
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(4rem, 9vw, 7rem);
+    padding-block: clamp(3.5rem, 6vw, 5rem) 2rem;
   }
-  .more-link {
-    @apply mt-[22px] inline-flex w-fit items-center gap-1 text-[13px] leading-[1.65];
+
+  .more { display: flex; justify-content: center; margin-top: 1.75rem; }
+  .writing { width: min(100%, 44rem); margin-inline: auto; }
+  .empty { margin-top: 2rem; color: var(--muted-foreground); text-align: center; }
+  ol { margin-top: 2rem; border-top: 1px solid var(--border); }
+  li { border-bottom: 1px solid var(--border); }
+  li a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding-block: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  time { font-size: 0.8125rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  li :global(svg) { grid-area: 1 / 2 / 3; color: var(--muted-foreground); }
+  li a:is(:hover, :focus-visible) { color: var(--blue); }
+  @media (min-width: 40rem) {
+    li a { grid-template-columns: 7.5rem minmax(0, 1fr) auto; }
+    li :global(svg) { grid-area: auto; }
   }
 </style>
-
-<script>
-  import { observeAmbient } from "@utils/observeAmbient";
-
-  document.addEventListener("astro:page-load", () => {
-    const ambient = document.querySelector<HTMLElement>(".home-ambient");
-    if (!ambient) return;
-    const cleanup = observeAmbient(ambient);
-    document.addEventListener("astro:before-swap", cleanup, { once: true });
-  });
-</script>
