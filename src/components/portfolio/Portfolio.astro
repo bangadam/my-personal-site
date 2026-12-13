@@ -146,8 +146,6 @@ const featuredProjects = [
 
   <section aria-labelledby="home-contact">
     <h2 id="home-contact" class="section-label">Contact</h2>
-    <!-- ponytail: static mascot until layered head, eye, hand, and body Lottie assets are supplied. -->
-    <img src="/assets/mascot/rsmQV.webp" alt="" aria-hidden="true" width="88" height="88" loading="lazy" class="pointer-events-none mb-[22px] h-[88px] w-[88px]" />
     {availability && <p class="text-[14px] leading-[1.65] text-[var(--foreground-90)]">{availability} For hiring or project inquiries, reach me by email or WhatsApp.</p>}
     <div class="mt-[22px] flex flex-col items-start gap-1 text-[13px] leading-[1.65]">
       {email && <a href={email.href} class="icon-link motion-external">{email.value} <ArrowUpRight className="interaction-icon inline h-3.5 w-3.5" aria-hidden="true" /></a>}

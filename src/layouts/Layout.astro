@@ -4,7 +4,6 @@ import "@styles/base.css";
 import { ViewTransitions } from "astro:transitions";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
-import BackgroundMascot from "@components/BackgroundMascot.astro";
 
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
@@ -94,7 +93,6 @@ const socialImageURL = new URL(
     </script>
   </head>
   <body class="min-h-dvh antialiased">
-    <BackgroundMascot />
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-md focus:bg-[var(--primary)] focus:px-3 focus:py-2 focus:text-[var(--primary-foreground)]"
