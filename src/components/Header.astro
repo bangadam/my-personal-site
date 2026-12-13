@@ -1,170 +1,47 @@
 ---
-import { Search } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
 const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const isHome = pathname === "/";
-
-function currentLocation(href: string) {
-  if (pathname === href) return "page";
-  if (pathname.startsWith(`${href}/`)) return "location";
-}
+const active = pathname === "/posts" || pathname.startsWith("/posts/")
+  ? "posts"
+  : pathname === "/projects"
+    ? "projects"
+    : "";
 
 const links = [
-  { href: "/projects", label: "Work" },
-  { href: "/#stack", label: "Stack" },
-  { href: "/posts", label: "Writing" },
-  { href: "/about", label: "About" },
+  { href: "/posts", label: "Blog", key: "posts" },
+  { href: "/projects", label: "Projects", key: "projects" },
 ];
 ---
 
-<header class="site-header site-frame">
-  <a
-    class="brand"
-    href={isHome ? "#top" : "/"}
-    data-astro-reload={isHome ? "" : undefined}
-    aria-label="Bang Adam home"
-  >
-    <span class="brand-initials">BA</span>
-    <span class="brand-name">Bang Adam</span>
-  </a>
-
-  <nav aria-label="Main">
-    {
-      links.map(({ href, label }) => (
-        <a
-          href={href}
-          data-astro-reload={href === "/#stack" && isHome ? "" : undefined}
-          aria-current={currentLocation(href)}
-        >
-          {label}
-        </a>
-      ))
-    }
-  </nav>
-
-  <div class="actions">
+<header class="relative z-50 w-full bg-[var(--background)] py-4 transition-colors duration-[240ms]">
+  <div class="mx-auto flex h-12 max-w-[672px] items-center justify-between px-6">
     <a
-      class="header-action"
-      href="/search"
-      aria-label="Search"
-      aria-current={currentLocation("/search")}
+      href="/"
+      class="brand-link flex shrink-0 items-center"
+      aria-label="Home"
     >
-      <Search size={18} strokeWidth={1.75} aria-hidden="true" />
+      <img src="/site-icon.png" alt="" width="28" height="28" class="brand-icon h-7 w-7 rounded-md object-contain" />
     </a>
-    <ThemeToggle />
+
+    <nav class="flex items-center gap-0.5" aria-label="Main">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={active === link.key ? "page" : undefined}
+            class:list={[
+              "nav-link inline-flex h-9 items-center rounded-md px-2.5 text-[13px]",
+              active === link.key
+                ? "font-medium text-[var(--foreground)]"
+                : "text-[var(--muted-foreground)]",
+            ]}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <ThemeToggle client:load />
+    </nav>
   </div>
 </header>
-
-<script>
-  function updateStackLink() {
-    const link = document.querySelector('.site-header a[href="/#stack"]');
-    if (location.pathname === "/" && location.hash === "#stack") {
-      link?.setAttribute("aria-current", "location");
-    } else {
-      link?.removeAttribute("aria-current");
-    }
-  }
-
-  updateStackLink();
-  document.addEventListener("astro:after-swap", updateStackLink);
-  window.addEventListener("hashchange", updateStackLink);
-</script>
-
-<style>
-  .site-header {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    padding-block: 1rem;
-    white-space: nowrap;
-  }
-
-  .brand, nav, .actions {
-    display: flex;
-    align-items: center;
-  }
-
-  .brand {
-    justify-self: start;
-    min-width: 1.75rem;
-    min-height: 2.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: -0.04em;
-  }
-
-  .brand-name {
-    display: none;
-  }
-
-  nav {
-    justify-self: center;
-    color: var(--muted-foreground);
-    font-size: clamp(0.75rem, 3.5vw, 0.875rem);
-    letter-spacing: -0.015em;
-  }
-
-  nav a {
-    display: grid;
-    place-items: center;
-    min-height: 2.5rem;
-    padding-inline: clamp(0.25rem, 5vw - 0.75rem, 0.875rem);
-    border-radius: 0.625rem;
-    transition: color 160ms var(--motion-ease), background-color 160ms var(--motion-ease);
-  }
-
-  nav a[aria-current] {
-    color: var(--foreground);
-    text-decoration: underline var(--blue) 2px;
-    text-underline-offset: 0.4em;
-  }
-
-  .actions {
-    justify-self: end;
-  }
-
-  .actions :global(.header-action) {
-    display: grid;
-    place-items: center;
-    width: clamp(2rem, 9vw, 2.5rem);
-    height: 2.5rem;
-    border-radius: 50%;
-    color: var(--hero-fg);
-    transition: color 160ms var(--motion-ease), background-color 160ms var(--motion-ease);
-  }
-
-  .actions a[aria-current] {
-    background: var(--card);
-    color: var(--blue);
-    box-shadow: var(--control-shadow);
-  }
-
-  @media (hover: hover) {
-    nav a:hover, .actions :global(.header-action:hover) {
-      color: var(--foreground);
-      background-color: var(--muted);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .actions :global(.theme-toggle svg) {
-      transition: transform 200ms var(--motion-ease);
-    }
-
-    .actions :global(.theme-toggle:is(:hover, :focus-visible) svg) {
-      transform: rotate(15deg);
-    }
-  }
-
-  @media (min-width: 40rem) {
-    .site-header {
-      grid-template-columns: 1fr auto 1fr;
-      padding-block: 1.5rem;
-    }
-
-    .brand-initials { display: none; }
-    .brand-name { display: inline; }
-    nav, .actions { gap: 0.25rem; }
-  }
-</style>

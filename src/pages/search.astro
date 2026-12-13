@@ -17,7 +17,7 @@ const searchList = posts.map(({ data }) => ({
 ---
 
 <Layout title={`Search | ${SITE.title}`}>
-  <Main eyebrow="Writing" pageTitle="Search" pageDesc="Find an article by title or description.">
+  <Main pageTitle="Search" pageDesc="Search any article ...">
     <SearchBar client:load searchList={searchList} />
   </Main>
 </Layout>

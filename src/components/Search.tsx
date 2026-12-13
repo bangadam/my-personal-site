@@ -56,18 +56,18 @@ export default function SearchBar({ searchList }: Props) {
 
   return (
     <>
-      <label className="group relative mx-auto block max-w-xl">
-        <span className="sr-only">Search articles</span>
-        <Search
+      <label className="search-field relative block">
+        <span className="sr-only">Search posts</span>
+        <span
+          className="search-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--muted-foreground)]"
           aria-hidden="true"
-          strokeWidth={1.75}
-          size={20}
-          className="pointer-events-none absolute inset-y-0 left-5 my-auto text-[var(--muted-foreground)] transition-colors group-focus-within:text-[var(--blue)]"
-        />
+        >
+          <Search className="h-4 w-4" strokeWidth={1.75} />
+        </span>
         <input
-          className="block w-full rounded-2xl border border-[var(--border)] bg-[var(--card)] py-4 pl-14 pr-5 text-base shadow-sm transition-shadow placeholder:text-[var(--muted-foreground)] focus:shadow-md"
-          placeholder="Search articles…"
-          type="search"
+          className="block w-full rounded-md border border-[var(--input)] bg-[var(--card)] py-2.5 pl-10 pr-3 font-sans text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]"
+          placeholder="Search posts..."
+          type="text"
           name="search"
           value={inputVal}
           onChange={handleChange}
@@ -77,26 +77,40 @@ export default function SearchBar({ searchList }: Props) {
         />
       </label>
 
-      <div className="my-6 text-center text-sm text-[var(--muted-foreground)]">
-        <p role="status" className="[overflow-wrap:anywhere]">
-          {query.length < 2 ? (
-            "Enter at least two characters."
-          ) : searchResults.length === 0 ? (
-            "No articles found. Try another keyword."
-          ) : (
-            <>
-              {searchResults.length} {searchResults.length === 1 ? "result" : "results"} for “{query}”
-            </>
-          )}
-        </p>
-        {searchResults.length === 0 && (
-          <a href="/posts" className="text-link mt-4 inline-flex items-center gap-2">
-            All writing <span aria-hidden="true">→</span>
-          </a>
-        )}
+      <div role="status" aria-live="polite">
+        {query.length > 1 && searchResults.length === 0 ? (
+          <div className="flex flex-col items-center gap-4 py-10 text-center">
+            <img
+              src="/assets/mascot/rsmQV.webp"
+              alt=""
+              aria-hidden="true"
+              width="120"
+              height="120"
+              className="pointer-events-none h-[120px] w-[120px]"
+            />
+            <h2 className="text-[18px]">No articles found</h2>
+            <p className="text-[14px] text-[var(--muted-foreground)]">
+              Try a different keyword or browse all writing.
+            </p>
+            <a
+              href="/posts"
+              className="icon-link motion-next inline-flex items-center gap-1 text-[13px]"
+            >
+              All writing{" "}
+              <span className="interaction-icon" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </div>
+        ) : query.length > 1 ? (
+          <p className="mt-6 font-mono text-[12.5px] text-[var(--muted-foreground)]">
+            Found {searchResults.length}{" "}
+            {searchResults.length === 1 ? "result" : "results"} for '{inputVal}'
+          </p>
+        ) : null}
       </div>
 
-      <ul>
+      <ul className="mt-6 space-y-7">
         {searchResults.map(({ item, refIndex }) => (
           <Card
             href={`/posts/${slugify(item.data)}`}

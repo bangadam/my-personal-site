@@ -1,33 +1,39 @@
 ---
-interface PageIntro {
-  eyebrow: string;
+interface StringTitleProp {
+  pageTitle: string;
   pageDesc?: string;
 }
 
-export type Props = PageIntro & (
-  | { pageTitle: string }
-  | { pageTitle: [string, string]; titleTransition: string }
-);
+interface ArrayTitleProp {
+  pageTitle: [string, string];
+  titleTransition: string;
+  pageDesc?: string;
+}
+
+export type Props = StringTitleProp | ArrayTitleProp;
 
 const { props } = Astro;
 ---
 
-<div class="mx-auto max-w-3xl pt-14 sm:pt-24">
-  <header class="mb-8 text-center sm:mb-12">
-    <p class="eyebrow">{props.eyebrow}</p>
-    <h1 class="section-title [overflow-wrap:anywhere]">
-      {
-        "titleTransition" in props ? (
-          <>{props.pageTitle[0]}<span transition:name={props.titleTransition}>{props.pageTitle[1]}</span></>
-        ) : props.pageTitle
-      }
-    </h1>
-    {props.pageDesc && (
-      <p class="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-[var(--muted-foreground)]">
-        {props.pageDesc}
-      </p>
-    )}
-    <slot name="actions" />
-  </header>
+<div class="pt-10 sm:pt-14">
+  {
+    "titleTransition" in props ? (
+      <h1 class="text-[24px] font-medium leading-tight tracking-[-0.02em] text-[var(--foreground)]">
+        {props.pageTitle[0]}
+        <span transition:name={props.titleTransition}>
+          {props.pageTitle[1]}
+        </span>
+      </h1>
+    ) : (
+      <h1 class="text-[24px] font-medium leading-tight tracking-[-0.02em] text-[var(--foreground)]">
+        {props.pageTitle}
+      </h1>
+    )
+  }
+  {props.pageDesc && (
+    <p class="mb-6 mt-2 text-[14.5px] text-[var(--muted-foreground)]">
+      {props.pageDesc}
+    </p>
+  )}
   <slot />
 </div>

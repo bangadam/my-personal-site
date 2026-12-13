@@ -1,7 +1,7 @@
 ---
 import { SITE } from "@config";
 import Layout from "@layouts/Layout.astro";
-import FeaturedWork from "@components/portfolio/FeaturedWork.astro";
+import Main from "@layouts/Main.astro";
 import Project from "@components/Project";
 import type { CollectionEntry } from "astro:content";
 
@@ -12,23 +12,12 @@ export interface Props {
 const { projects } = Astro.props;
 ---
 
-<Layout title={`Work | ${SITE.title}`}>
-  <h1 class="sr-only">Work</h1>
-  <div class="pt-14 sm:pt-24">
-    <FeaturedWork />
-  </div>
-  <section class="mx-auto mt-20 max-w-3xl sm:mt-28" aria-labelledby="project-archive">
-    <header class="mb-8 text-center sm:mb-12">
-      <p class="eyebrow">Side projects</p>
-      <h2 class="section-title" id="project-archive">Project archive</h2>
-      <p class="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-[var(--muted-foreground)]">
-        Desktop apps, developer tools, and experiments I've built over the years.
-      </p>
-    </header>
-    <ul>
+<Layout title={`Projects | ${SITE.title}`}>
+  <Main pageTitle="Projects" pageDesc="A list of all my projects">
+    <ul class="space-y-7">
       {projects.map(({ data }) => (
         <Project href={data.externalLink} frontmatter={data} />
       ))}
     </ul>
-  </section>
+  </Main>
 </Layout>

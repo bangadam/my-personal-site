@@ -40,23 +40,20 @@ const tagPosts = getPostsByTag(allPosts, tag);
 const sortTagsPost = getSortedPosts(tagPosts);
 ---
 
-<Layout title={`#${tag} | ${SITE.title}`}>
+<Layout title={`Tag:${tag} | ${SITE.title}`}>
   <Main
-    eyebrow="Writing and work"
-    pageTitle={["#", tag]}
+    pageTitle={["Tag: ", tag]}
     titleTransition={tag}
-    pageDesc={`${sortTagsPost.length} ${sortTagsPost.length === 1 ? "entry" : "entries"} on this topic`}
+    pageDesc={`All the articles or projects with the tag "${tag}".`}
   >
-    <a slot="actions" href="/tags" class="text-link mt-4 inline-flex items-center gap-2 text-sm">
-      <span aria-hidden="true">←</span> All tags
-    </a>
-    <ul>
+    <ul class="space-y-7">
       {
         sortTagsPost.map(({ collection, data }) => (
           <Card
             href={collection === "project" ? data.externalLink : `/posts/${slugify(data)}`}
             frontmatter={data}
             external={collection === "project" && Boolean(data.externalLink)}
+            accent
           />
         ))
       }

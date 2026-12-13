@@ -10,21 +10,11 @@ export interface Props {
 }
 
 const { post } = Astro.props;
-const { title, author, description, ogImage, canonicalURL, pubDatetime, tags } = post.data;
-const { Content, headings } = await post.render();
-const normalizeTitle = (text: string) =>
-  text
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}+#]+/gu, " ")
-    .trim();
-const firstHeading = headings[0];
-const normalizedTitle = normalizeTitle(title);
-const repeatsTitle =
-  firstHeading &&
-  firstHeading.depth <= 2 &&
-  normalizedTitle.length > 0 &&
-  normalizeTitle(firstHeading.text) === normalizedTitle;
+
+const { title, author, description, ogImage, canonicalURL, pubDatetime, tags } =
+  post.data;
+
+const { Content } = await post.render();
 
 const ogImageUrl = typeof ogImage === "string" ? ogImage : ogImage?.src;
 const ogUrl = new URL(
@@ -40,110 +30,27 @@ const ogUrl = new URL(
   ogImage={ogUrl}
   canonicalURL={canonicalURL}
 >
-  <article class="relative pt-14 sm:pt-24">
-    <header class="mx-auto max-w-3xl text-center">
-      <p class="eyebrow">
-        <a href="/posts" class="text-link"><span aria-hidden="true">←</span> All writing</a>
-      </p>
-      <h1 class="section-title [overflow-wrap:anywhere] [text-wrap:balance]">{title}</h1>
-      <div class="mt-5">
-        <Datetime datetime={pubDatetime} size="lg" />
-      </div>
-    </header>
+  <article class="pt-10 sm:pt-14">
+    <a
+      href="/posts"
+      class="icon-link motion-prev inline-flex items-center gap-1 font-mono text-[12.5px] text-[var(--muted-foreground)]"
+    >
+      <span class="interaction-icon" aria-hidden="true">&larr;</span> All posts
+    </a>
 
-    <div class="mx-auto mt-10 max-w-2xl sm:mt-14">
-      <div class:list={["prose article-body", { "repeats-title": repeatsTitle }]}>
-        <Content />
-      </div>
-      <footer class="mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-[var(--border)] pt-6">
-        <ul class="flex min-w-0 flex-wrap gap-2" aria-label="Article tags">
-          {tags.map(tag => <Tag name={slugifyStr(tag)} />)}
-        </ul>
-        <a class="text-link" href="/posts"><span aria-hidden="true">←</span> All writing</a>
-      </footer>
+    <h1 class="mt-4 text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--foreground)] sm:text-[38px]">
+      {title}
+    </h1>
+    <div class="mt-3">
+      <Datetime datetime={pubDatetime} size="lg" />
     </div>
+
+    <div class="prose mt-8">
+      <Content />
+    </div>
+
+    <ul class="mt-10 flex flex-wrap gap-1.5">
+      {tags.map(tag => <Tag name={slugifyStr(tag)} />)}
+    </ul>
   </article>
 </Layout>
-
-<style>
-  .article-body {
-    max-width: none;
-    overflow-wrap: anywhere;
-  }
-
-  /* Keep the original heading ID at the article start for bookmarked links. */
-  .repeats-title > :global(h1:first-child),
-  .repeats-title > :global(h2:first-child) {
-    position: absolute;
-    top: 0;
-    visibility: hidden;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    margin: 0;
-  }
-
-  .article-body :global(iframe) {
-    max-width: 100%;
-  }
-
-  .article-body :global(table) {
-    display: block;
-    overflow-x: auto;
-    overflow-wrap: normal;
-  }
-
-  .article-body :global(.code-example) {
-    margin-block: 1.75em;
-    text-align: right;
-  }
-
-  .article-body :global(.code-example pre) {
-    margin: 0.5rem 0 0;
-    text-align: left;
-    overflow-x: auto;
-  }
-
-  .article-body :global(.copy-code) {
-    min-height: 2rem;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.8125rem;
-  }
-</style>
-
-<script>
-  function addCopyButtons() {
-    document.querySelectorAll(".article-body pre").forEach(pre => {
-      const code = pre.querySelector("code");
-      if (!code || pre.parentElement?.classList.contains("code-example")) return;
-
-      const wrapper = document.createElement("div");
-      wrapper.className = "code-example";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "btn-secondary copy-code";
-      button.textContent = "Copy code";
-      button.setAttribute("aria-live", "polite");
-      pre.before(wrapper);
-      wrapper.append(button, pre);
-
-      let reset: number;
-      button.addEventListener("click", async () => {
-        window.clearTimeout(reset);
-        try {
-          await navigator.clipboard.writeText(code.textContent ?? "");
-          button.textContent = "Copied";
-        } catch {
-          window.getSelection()?.selectAllChildren(code);
-          button.textContent = "Copy manually";
-        }
-        reset = window.setTimeout(() => {
-          button.textContent = "Copy code";
-        }, 2500);
-      });
-    });
-  }
-
-  addCopyButtons();
-  document.addEventListener("astro:page-load", addCopyButtons);
-</script>

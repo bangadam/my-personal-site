@@ -2,31 +2,19 @@
 
 ## CV PDF
 
-The homepage links to the [PDF CV](public/cv/muhammad-meganata-adam-cv.pdf) at `/cv/muhammad-meganata-adam-cv.pdf`.
+The homepage links a PDF CV at `/cv/muhammad-meganata-adam-cv.pdf` (hero button and "Get in touch").
 
-- [The homepage](src/pages/index.astro) renders [Portfolio](src/components/portfolio/Portfolio.astro). The site and PDF share [CV data](src/data/cv.json) for the profile, contacts, roles, skills, and availability.
+- `src/data/cv.json` is the single source for the homepage (`src/components/portfolio/Portfolio.astro`) and PDF: profile, contacts, roles, skills, and availability.
 - `npm run cv:pdf` regenerates the committed `public/cv/*.pdf` with headless Chrome (set `CHROME_BIN` to override the browser path); deploys and builds need no browser.
 - The Harvard/ATS PDF uses a standard serif stack, single column, no embedded fonts, and skill names without proficiency levels. Add an optional `education` array to `src/data/cv.json` to render an EDUCATION section: each entry needs `school`, `degree`, `location`, and `period`, with optional `details` lines. Currently absent, so the PDF omits it. Update the data and run `npm run cv:pdf` to refresh the PDF alongside the site.
 
 ## Portfolio design and motion
 
-Light mode is the default, with a pale blue-white background, Geist Sans body text, serif headings, and blue links. The header switch remembers a light or dark theme when browser storage is available.
+The Astro pages follow `my-personal-site.pen`: charcoal/Geist styling, responsive timelines, location details, and static Contact, 404, and search-empty mascots. The header icon and static mascots use transparent alpha backgrounds for both themes. Existing CV and article data remain authoritative.
 
-- [Selected work](src/components/portfolio/FeaturedWork.astro) lets visitors choose a project to preview its screenshot, description, and highlights.
-- [My stack](src/components/portfolio/Stack.astro) shows tools as laptop stickers. Visitors can add, move, remove, or reset them.
-- The shared styles respect the device’s reduced-motion setting. Decorative animations and transitions stop, while keyboard focus and selected items remain visible.
+The Home sage light uses an 18-second CSS drift; icon feedback supports hover and keyboard focus. The GPT Image walking sprite uses the browser's Web Animations API and follows the mouse in desktop side gutters without covering the reading column. Pause/Resume is available; hidden tabs, mobile, and reduced-motion do not run the walking animation. Layered Lottie body-part reactions are not included.
 
-The [historical motion check](scripts/portfolio-motion.selfcheck.mjs) covers the old drifting background and walking mascot helpers. It does not exercise the current portfolio interactions.
-
-### Refresh Magpie usage
-
-Run `python3 scripts/refresh-magpie.py` locally with Magpie installed. The [dated snapshot](src/data/magpie-usage.json) covers 30 Jakarta calendar days through `asOf`, including days with zero usage.
-
-The snapshot matches Magpie Usage with **30 days**, **All providers**, and **Tokens including cache** selected. It counts calls made through Magpie and elsewhere, including `log` and blank sources, and keeps `handed_on` amounts. Like the chart, it skips local rejections (`rejected=true`) and requests Magpie classifies as probes (`probe`, `mcp`, or `search` in the `source` column).
-
-Each day's total is `input + output + cached`. The `cached` count combines cache reads and writes. Reasoning and cache duration subtotals are never added separately. The `magpie usage 30d` headline omits log-only calls and excludes cached tokens from its token total.
-
-The script never saves or logs raw records and uploads nothing. The site needs no remote usage data.
+Run `node scripts/portfolio-motion.selfcheck.mjs` to check ambient visibility cleanup and mascot viewport/reading-column boundaries. No animation dependency is required.
 
 ## Deploy to Cloudflare Pages
 

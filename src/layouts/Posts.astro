@@ -5,7 +5,6 @@ import Main from "@layouts/Main.astro";
 import Card from "@components/Card";
 import slugify from "@utils/slugify";
 import type { CollectionEntry } from "astro:content";
-import { ArrowLeft, ArrowRight, Search, Tags } from "lucide-react";
 
 export interface Props {
   pageNum: number;
@@ -14,57 +13,49 @@ export interface Props {
 }
 
 const { pageNum, totalPages, posts } = Astro.props;
+
 const prevDisabled = pageNum <= 1;
 const nextDisabled = pageNum >= totalPages;
 ---
 
-<Layout title={`Writing | ${SITE.title}`}>
-  <Main
-    eyebrow="From my notebook"
-    pageTitle="Writing"
-    pageDesc="Notes and tutorials on Go, web development, and system design."
-  >
-    <nav slot="actions" aria-label="Find articles" class="mt-6 flex flex-wrap justify-center gap-3">
-      <a class="btn-secondary" href="/search"><Search size={16} aria-hidden="true" /> Search</a>
-      <a class="btn-secondary" href="/tags"><Tags size={16} aria-hidden="true" /> Tags</a>
-    </nav>
-    <ul>
+<Layout title={`Posts | ${SITE.title}`}>
+  <Main pageTitle="Posts" pageDesc="All the articles I've posted.">
+    <ul class="space-y-7">
       {posts.map(({ data }) => (
         <Card href={`/posts/${slugify(data)}`} frontmatter={data} />
       ))}
     </ul>
-    {
-      totalPages > 1 && (
-        <nav class="mt-8 flex items-center justify-between gap-2" aria-label="Writing pages">
-          <a
-            href={prevDisabled ? undefined : pageNum === 2 ? "/posts" : `/posts/${pageNum - 1}`}
-            aria-disabled={prevDisabled ? "true" : undefined}
-            class="btn-secondary"
-            rel="prev"
-          >
-            <ArrowLeft size={16} aria-hidden="true" /> Prev
-          </a>
-          <span class="text-sm tabular-nums text-[var(--muted-foreground)]">
-            <span class="sr-only">Page </span>{pageNum} / {totalPages}
-          </span>
-          <a
-            href={nextDisabled ? undefined : `/posts/${pageNum + 1}`}
-            aria-disabled={nextDisabled ? "true" : undefined}
-            class="btn-secondary"
-            rel="next"
-          >
-            Next <ArrowRight size={16} aria-hidden="true" />
-          </a>
-        </nav>
-      )
-    }
   </Main>
+
+  {
+    totalPages > 1 && (
+      <nav class="mt-8 flex items-center justify-between" aria-label="Pagination">
+        <a
+          href={prevDisabled ? undefined : pageNum - 1 !== 1 ? `/posts/${pageNum - 1}` : "/posts"}
+          aria-disabled={prevDisabled ? "true" : undefined}
+          tabindex={prevDisabled ? -1 : undefined}
+          class:list={["pagination-link motion-prev inline-flex items-center gap-1 font-mono text-[13px] text-[var(--muted-foreground)]", prevDisabled && "disabled"]}
+        >
+          <span class="interaction-icon" aria-hidden="true">&larr;</span> Prev
+        </a>
+        <span class="font-mono text-[12.5px] text-[var(--muted-foreground)]">
+          {pageNum} / {totalPages}
+        </span>
+        <a
+          href={nextDisabled ? undefined : `/posts/${pageNum + 1}`}
+          aria-disabled={nextDisabled ? "true" : undefined}
+          tabindex={nextDisabled ? -1 : undefined}
+          class:list={["pagination-link motion-next inline-flex items-center gap-1 font-mono text-[13px] text-[var(--muted-foreground)]", nextDisabled && "disabled"]}
+        >
+          Next <span class="interaction-icon" aria-hidden="true">&rarr;</span>
+        </a>
+      </nav>
+    )
+  }
 </Layout>
 
 <style>
-  a[aria-disabled="true"] {
-    pointer-events: none;
-    opacity: 0.45;
-    box-shadow: none;
+  .disabled {
+    @apply pointer-events-none opacity-40;
   }
 </style>
